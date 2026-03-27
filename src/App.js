@@ -21,7 +21,7 @@ function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSignup, setIsSignup] = useState(false);
-  const [showPassword, setShowPassword] = useState(false); // NEW: Eye Icon state
+  const [showPassword, setShowPassword] = useState(false);
 
   const [access, setAccess] = useState({
     isBasic: true,
@@ -133,7 +133,8 @@ function App() {
     }
 
     try {
-      const response = await fetch('https://vedax-backend.onrender.com/generate/generate', {
+      // FIX: URL corrected from /generate/generate to /generate
+      const response = await fetch('https://vedax-backend.onrender.com/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt: `TOOL: ${activeTool}. TASK: ${systemInstruction}. USER INPUT: ${input}` })
@@ -163,7 +164,6 @@ function App() {
               required
             />
             
-            {/* Password Field with Eye Icon */}
             <div style={{ position: 'relative', width: '100%' }}>
               <input 
                 type={showPassword ? "text" : "password"} 
