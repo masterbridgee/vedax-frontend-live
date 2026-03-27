@@ -30,6 +30,37 @@ function App() {
     hasDownsell: false
   });
 
+  // --- NEW: FORMAT OUTPUT FUNCTION ---
+  // ఇది AI ఇచ్చిన ట్యాగ్స్ ని విడదీసి రంగుల్లో చూపిస్తుంది
+  const formatOutput = (text) => {
+    if (!text) return null;
+    if (text.includes("AI is generating") || text.includes("Backend error")) {
+      return <p style={{ color: '#94a3b8' }}>{text}</p>;
+    }
+
+    const headline = text.match(/\[HEADLINE\](.*?)\[\/HEADLINE\]/s)?.[1] || "";
+    const body = text.match(/\[BODY\](.*?)\[\/BODY\]/s)?.[1] || text;
+    const cta = text.match(/\[CTA\](.*?)\[\/CTA\]/s)?.[1] || "";
+
+    return (
+      <div style={{ textAlign: 'left', lineHeight: '1.6' }}>
+        {headline && (
+          <h3 style={{ color: '#38bdf8', fontWeight: 'bold', marginBottom: '12px', borderBottom: '1px solid #334155', paddingBottom: '8px', fontSize: '18px' }}>
+            🎯 {headline.trim()}
+          </h3>
+        )}
+        <div style={{ color: '#e2e8f0', whiteSpace: 'pre-wrap', marginBottom: '20px', fontSize: '15px' }}>
+          {body.trim()}
+        </div>
+        {cta && (
+          <div style={{ background: 'rgba(56, 189, 248, 0.1)', padding: '12px', borderRadius: '8px', borderLeft: '4px solid #38bdf8', fontWeight: 'bold', color: '#38bdf8' }}>
+            🚀 {cta.trim()}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, (u) => {
       if (u) {
@@ -125,15 +156,14 @@ function App() {
     if (activeTool === "Smart Creator") {
       systemInstruction = "Create a Facebook/Instagram Ad. Format: [HEADLINE], [BODY], [CTA].";
     } else if (activeTool === "Smart Creator PRO") {
-      systemInstruction = "PRO MODE: Give 3 Headline variants, 5 Hooks, and full Ad Body.";
+      systemInstruction = "PRO MODE: Give 3 Headline variants, 5 Hooks, and full Ad Body. Use tags [HEADLINE], [BODY], [CTA].";
     } else if (activeTool === "Lead Magnet Agent") {
-      systemInstruction = "Create a 2-page Lead Magnet structure with high-value headlines.";
+      systemInstruction = "Create a Lead Magnet structure. Use tags [HEADLINE], [BODY], [CTA].";
     } else if (activeTool === "FB Simple Ideas") {
-      systemInstruction = "Give 3 Facebook post ideas AND include AI IMAGE PROMPTS.";
+      systemInstruction = "Give 3 Facebook post ideas with AI IMAGE PROMPTS. Use tags [HEADLINE], [BODY], [CTA].";
     }
 
     try {
-      // FIX: URL corrected from /generate/generate to /generate
       const response = await fetch('https://vedax-backend.onrender.com/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -152,59 +182,21 @@ function App() {
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: '#0f172a', fontFamily: "'Inter', sans-serif" }}>
         <div style={{ width: '100%', maxWidth: '400px', textAlign: 'center', padding: '40px', background: '#1e293b', borderRadius: '20px', border: '1px solid #334155', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
           <h1 style={{ color: '#38bdf8', marginBottom: '10px' }}>VEDAX AI</h1>
-          <p style={{ color: '#94a3b8', marginBottom: '30px' }}>{isSignup ? "Create Your Marketing Account" : "Secure Marketing Suite Access"}</p>
-          
           <form onSubmit={isSignup ? handleSignup : handleInlineLogin}>
-            <input 
-              type="email" 
-              placeholder="Email Address" 
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              style={inputStyle}
-              required
-            />
-            
+            <input type="email" placeholder="Email Address" value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} required />
             <div style={{ position: 'relative', width: '100%' }}>
-              <input 
-                type={showPassword ? "text" : "password"} 
-                placeholder="Password" 
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                style={inputStyle}
-                required
-              />
-              <span 
-                onClick={() => setShowPassword(!showPassword)}
-                style={{
-                  position: 'absolute',
-                  right: '15px',
-                  top: '12px',
-                  cursor: 'pointer',
-                  color: '#94a3b8',
-                  fontSize: '18px'
-                }}
-              >
+              <input type={showPassword ? "text" : "password"} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} style={inputStyle} required />
+              <span onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: '15px', top: '12px', cursor: 'pointer', color: '#94a3b8', fontSize: '18px' }}>
                 {showPassword ? "👁️" : "👁️‍🗨️"}
               </span>
             </div>
-
-            <button 
-              type="submit"
-              disabled={loading}
-              style={{ width: '100%', padding: '14px', backgroundColor: '#38bdf8', border: 'none', borderRadius: '10px', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer', color: '#0f172a', marginTop: '10px' }}
-            >
+            <button type="submit" disabled={loading} style={{ width: '100%', padding: '14px', backgroundColor: '#38bdf8', border: 'none', borderRadius: '10px', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer', color: '#0f172a', marginTop: '10px' }}>
               {loading ? "Processing..." : (isSignup ? "Register & Access 🚀" : "Login to Dashboard 🚀")}
             </button>
           </form>
-
-          <p 
-            onClick={() => { setIsSignup(!isSignup); setShowPassword(false); }} 
-            style={{ color: '#38bdf8', fontSize: '14px', marginTop: '20px', cursor: 'pointer', textDecoration: 'underline' }}
-          >
+          <p onClick={() => { setIsSignup(!isSignup); setShowPassword(false); }} style={{ color: '#38bdf8', fontSize: '14px', marginTop: '20px', cursor: 'pointer', textDecoration: 'underline' }}>
             {isSignup ? "Already have an account? Login here" : "New User? Create Account here"}
           </p>
-          
-          <p style={{ color: '#475569', fontSize: '12px', marginTop: '20px' }}>VEDAX AI - Pro Marketing Side Hustle Suite</p>
         </div>
       </div>
     );
@@ -233,12 +225,12 @@ function App() {
             </button>
           </div>
           {result && (
-            <div style={{ marginTop: '40px', display: 'grid', gridTemplateColumns: activeTool === "Smart Creator" ? '1fr 1fr' : '1fr', gap: '20px' }}>
+            <div style={{ marginTop: '40px' }}>
               <div style={resultBoxStyle}>
-                <h4 style={{ color: '#38bdf8' }}>AI Generated Content:</h4>
-                <p style={{ whiteSpace: 'pre-wrap', fontSize: '14px' }}>{result}</p>
+                {/* --- UPDATED: ఫలితాన్ని అందంగా చూపించడం --- */}
+                {formatOutput(result)}
                 <div style={{ marginTop: '20px', display: 'flex', gap: '10px' }}>
-                    <button onClick={() => { navigator.clipboard.writeText(result); alert("Copied! 📋"); }} style={dfyButtonStyle("#334155")}>📋 Copy Text</button>
+                    <button onClick={() => { navigator.clipboard.writeText(result.replace(/\[.*?\]/g, '')); alert("Copied Text (without tags)! 📋"); }} style={dfyButtonStyle("#334155")}>📋 Copy Text</button>
                     {activeTool === "Lead Magnet Agent" && <button onClick={generateLeadMagnetPDF} style={dfyButtonStyle("#22c55e")}>📥 Download PDF</button>}
                 </div>
               </div>
@@ -250,11 +242,12 @@ function App() {
   );
 }
 
+// Styles remain same as your script
 const inputStyle = { width: '100%', padding: '12px', marginBottom: '15px', borderRadius: '8px', border: '1px solid #334155', background: '#0f172a', color: 'white', outline: 'none', boxSizing: 'border-box' };
 const menuItemStyle = (isActive) => ({ padding: '12px', marginBottom: '8px', borderRadius: '8px', backgroundColor: isActive ? 'rgba(56, 189, 248, 0.1)' : 'transparent', color: isActive ? '#38bdf8' : '#94a3b8', cursor: 'pointer', border: isActive ? '1px solid #38bdf8' : '1px solid transparent', fontSize: '14px' });
 const textareaStyle = { width: '100%', height: '100px', padding: '15px', borderRadius: '10px', backgroundColor: '#0f172a', color: 'white', border: '1px solid #334155', boxSizing: 'border-box', outline: 'none' };
 const magicButtonStyle = { width: '100%', padding: '15px', marginTop: '15px', backgroundColor: '#38bdf8', border: 'none', borderRadius: '10px', fontSize: '18px', fontWeight: 'bold', cursor: 'pointer', color: '#0f172a' };
-const resultBoxStyle = { padding: '20px', backgroundColor: '#1e293b', borderRadius: '12px', borderLeft: '5px solid #38bdf8' };
+const resultBoxStyle = { padding: '25px', backgroundColor: '#1e293b', borderRadius: '12px', borderLeft: '5px solid #38bdf8', boxShadow: '0 4px 15px rgba(0,0,0,0.2)' };
 const dfyButtonStyle = (bg) => ({ padding: '8px 15px', backgroundColor: bg, color: 'white', border: 'none', borderRadius: '5px', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer' });
 const logoutStyle = { marginTop: 'auto', backgroundColor: 'transparent', color: '#ef4444', border: '1px solid #ef4444', padding: '8px', borderRadius: '6px', cursor: 'pointer', width: '100%' };
 
